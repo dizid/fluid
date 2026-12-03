@@ -13,6 +13,8 @@ export function applyPageMeta(path: string): void {
   setMeta('property', 'og:title', meta.title)
   setMeta('property', 'og:description', meta.description)
   setMeta('property', 'og:url', SITE_URL + meta.path)
+  setMeta('name', 'twitter:title', meta.title)
+  setMeta('name', 'twitter:description', meta.description)
 
   let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
   if (!canonical) {

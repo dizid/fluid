@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import { modules } from '../src/content/modules'
-import { allPublicPages, SITE_NAME, SITE_URL, type PageMeta } from '../src/seo/pages'
+import { allPublicPages, homeAnswer, OG_IMAGE, SITE_NAME, SITE_URL, type PageMeta } from '../src/seo/pages'
 import type { LessonContent } from '../src/types'
 import { QUIZ, PRODUCTS, COUPLES_ADDON_CENTS, formatEuro } from '../src/guide/quiz'
 import { SUPPORT_EMAIL } from '../src/guide/copy'
@@ -89,7 +89,7 @@ function pageBody(page: PageMeta): string {
   const nav = `<nav><a href="/">${SITE_NAME}</a> · <a href="/modules">Modules</a> · <a href="/guide">Personal guide</a></nav>`
 
   if (page.path === '/') {
-    return `${nav}<main><h1>${escapeHtml(SITE_NAME)}</h1><p>${escapeHtml(page.description)}</p><h2>Modules</h2>${moduleList()}</main>`
+    return `${nav}<main><h1>${escapeHtml(SITE_NAME)}</h1><p>${escapeHtml(page.description)}</p><p>${escapeHtml(homeAnswer())}</p><h2>Modules</h2>${moduleList()}</main>`
   }
   if (page.path === '/guide') {
     return `${nav}<main><h1>Your personal guide</h1><p>${escapeHtml(page.description)}</p><ol>${QUIZ.map(q => `<li>${escapeHtml(q.question)}</li>`).join('')}</ol></main>`
@@ -125,7 +125,16 @@ function pageBody(page: PageMeta): string {
 
 /** schema.org data: the course on home/overview/module pages, a learning resource on lessons. */
 function jsonLd(page: PageMeta): object {
-  const provider = { '@type': 'Organization', name: SITE_NAME, url: SITE_URL }
+  // Stable @id on the canonical host so every page points at the same organization.
+  // The maker (Dizid Web Development, also the seller of the PDF guide) is its parent.
+  const provider = {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    logo: OG_IMAGE,
+    parentOrganization: { '@type': 'Organization', name: 'Dizid Web Development', url: 'https://dizid.com/' }
+  }
   const parts = page.path.split('/').filter(Boolean)
   const module = modules.find(m => m.id === parts[1])
 
@@ -133,19 +142,26 @@ function jsonLd(page: PageMeta): object {
     return {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
+      '@id': `${SITE_URL}${page.path}#lesson`,
       name: page.title.split(' | ')[0],
       description: page.description,
       url: SITE_URL + page.path,
       inLanguage: 'en',
       isAccessibleForFree: true,
       learningResourceType: 'Lesson',
-      isPartOf: { '@type': 'Course', name: module.title, url: `${SITE_URL}/modules/${module.id}` },
+      isPartOf: {
+        '@type': 'Course',
+        '@id': `${SITE_URL}/modules/${module.id}#course`,
+        name: module.title,
+        url: `${SITE_URL}/modules/${module.id}`
+      },
       provider
     }
   }
   return {
     '@context': 'https://schema.org',
     '@type': 'Course',
+    '@id': `${SITE_URL}${page.path}#course`,
     name: module ? module.title : SITE_NAME,
     description: page.description,
     url: SITE_URL + page.path,
@@ -166,6 +182,13 @@ function renderPage(template: string, page: PageMeta): string {
     `<meta property="og:title" content="${escapeHtml(page.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(page.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:image" content="${OG_IMAGE}" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(SITE_NAME)} logo" />`,
+    // Square logo image, so the small "summary" card (not the wide image card).
+    `<meta name="twitter:card" content="summary" />`,
+    `<meta name="twitter:title" content="${escapeHtml(page.title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`,
+    `<meta name="twitter:image" content="${OG_IMAGE}" />`,
     // "<" escaped so lesson text can never close the script tag early.
     `<script type="application/ld+json">${JSON.stringify(jsonLd(page)).replace(/</g, '\\u003c')}</script>`
   ].join('\n    ')
@@ -219,6 +242,15 @@ function llmsTxt(pages: PageMeta[]): string {
 > ${home?.description ?? ''}
 
 ${SITE_NAME} is a free online course for adults (18+) about pleasure, arousal, anatomy, communication and consent. ${modules.length} modules, ${lessonCount} short lessons, in English. No account and no sign-up: lesson progress is stored only in the visitor's own browser. It is education, not medical advice.
+
+Website: ${SITE_URL}/
+Made by Dizid Web Development: https://dizid.com/
+
+## Main pages
+
+- [Home](${SITE_URL}/): what the course is and where to start
+- [All modules](${SITE_URL}/modules): the ${modules.length} modules and their lessons
+- [Personal guide](${SITE_URL}/guide): free quiz with lesson picks; optional paid PDF guide
 
 ## Course modules
 
