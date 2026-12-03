@@ -9,8 +9,28 @@ import { modules } from '../content/modules'
  */
 
 // Change these two lines when the course moves to its own domain or name.
-export const SITE_URL = 'https://fluid33.netlify.app'
+// Canonical host since Dec 3 2026 (T-0700): fluid.dizid.com. The old host
+// fluid33.netlify.app 301s here (netlify.toml).
+export const SITE_URL = 'https://fluid.dizid.com'
 export const SITE_NAME = 'Fluid Intimacy'
+
+/** Share image for Open Graph / Twitter (absolute URL on the canonical host). */
+export const OG_IMAGE = `${SITE_URL}/pwa-512x512.png`
+
+/**
+ * The plain "what is this" answer at the top of the home page (app and static
+ * HTML), written so a visitor or an AI answer engine can quote it as is.
+ * Keep it professional: no explicit wording.
+ */
+export function homeAnswer(): string {
+  const lessonCount = modules.reduce((sum, m) => sum + m.lessons.length, 0)
+  return (
+    `${SITE_NAME} (fluid.dizid.com) is a free online course on intimacy and sexual wellbeing for adults (18+). ` +
+    `Its ${lessonCount} short, science-based lessons cover anatomy, relaxation, communication and consent. ` +
+    'There is no account or sign-up: your progress stays on your own device. ' +
+    'An optional five-question quiz suggests lessons for your focus, with a paid personal PDF guide as an extra.'
+  )
+}
 
 export interface PageMeta {
   path: string

@@ -182,7 +182,7 @@ async function buy() {
           <BaseButton full-width size="lg" :loading="isPaying" @click="buy">Get my PDF · {{ total }}</BaseButton>
           <p v-if="payError" class="error" role="alert">{{ payError }}</p>
           <p class="fine-print">One-time payment, secure checkout by Stripe. Instant download, no account, no subscription.</p>
-          <p class="fine-print">Sold by Dizid Web Development (Marc de Ruijter) · KvK 91308380 · VAT NL004437513B72 · <a href="mailto:dev@dizid.com">dev@dizid.com</a></p>
+          <p class="fine-print">Sold by <a href="https://dizid.com/" target="_blank" rel="noopener">Dizid Web Development</a> (Marc de Ruijter) · KvK 91308380 · VAT NL004437513B72 · <a href="mailto:dev@dizid.com">dev@dizid.com</a></p>
         </BaseCard>
 
         <section class="faq">
