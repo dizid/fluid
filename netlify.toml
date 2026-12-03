@@ -28,7 +28,12 @@
     # is a full-page redirect (not covered by CSP); the paid PDF is a blob: download link (not
     # covered either).
     # Inline scripts: `node scripts/csp-hash.mjs` after a build lists any that need a hash here.
-    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report"
+    # Google Analytics 4 (T-0721, Dec 4 2026): the sha256 hash is the gtag inline script in
+    # index.html; Google's GA4 hosts are added to script-src, connect-src and img-src (gtag
+    # falls back to image beacons), as Google documents for GA4 under a content policy.
+    # *.google.com and *.g.doubleclick.net: Google signals (the tag also sends to
+    # www.google.com/g/collect on this property, seen on the Dec 4 preview).
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'sha256-JvNqhAEB4eqvN+OPaIU3vMvhAX+m3iAwYILQO07tF4w=' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report"
 
 # Stripe return page: its link (?session_id=) downloads the buyer's personal PDF, which
 # holds their quiz answers. Never index it, never send the address on as a referrer.

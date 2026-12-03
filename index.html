@@ -8,6 +8,20 @@
     <meta name="description" content="Free, science-based lessons on anatomy, arousal, communication and consent. No account needed." />
     <!-- Fonts (Inter, Lora) are self-hosted via @fontsource, imported in src/main.ts -->
     <title>Fluid Intimacy</title>
+    <!-- Google tag (gtag.js), GA4 property "Fluid 33" (T-0721, Dec 4 2026). Google's standard
+         snippet, with one change: no page view on /guide/download, because its ?session_id= link
+         opens the buyer's personal PDF and must never reach Google (see netlify.toml).
+         The inline script's sha256 hash is allowed in netlify.toml's content policy: after editing
+         it, run `node scripts/csp-hash.mjs` after a build and update the hash there. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QQFG35CBE9"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      if (location.pathname !== '/guide/download') {
+        gtag('js', new Date());
+        gtag('config', 'G-QQFG35CBE9');
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
