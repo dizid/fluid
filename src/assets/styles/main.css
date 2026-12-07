@@ -12,6 +12,9 @@
 html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
+  /* Keyboard focus never lands under the sticky header (T-0636 round 8): AppHeader sets
+     --header-h to its own height. Only used when the browser scrolls to a focused element. */
+  scroll-padding-top: calc(var(--header-h, 4rem) + 8px);
 }
 
 body {
