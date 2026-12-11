@@ -1,9 +1,38 @@
 <script setup lang="ts">
 // Open course (T-0594): no accounts, so no profile, coach or sign-out links.
+import { onMounted, onUnmounted, ref } from 'vue'
+
+/**
+ * Keyboard users (T-0636 round 8): the header is sticky, so a link or tick box that
+ * Shift+Tab scrolls to could land under it. The header shares its height as --header-h
+ * on <html>, which main.css uses as scroll-padding-top (only used when the browser
+ * scrolls to a focused element; nothing moves at rest). The height changes when the
+ * links wrap (narrow phones, large text), so it is kept current.
+ */
+const headerRef = ref<HTMLElement | null>(null)
+let resizeObserver: ResizeObserver | null = null
+
+function shareHeight() {
+  if (!headerRef.value) return
+  document.documentElement.style.setProperty('--header-h', `${headerRef.value.offsetHeight}px`)
+}
+
+onMounted(() => {
+  shareHeight()
+  if (typeof ResizeObserver !== 'undefined' && headerRef.value) {
+    resizeObserver = new ResizeObserver(shareHeight)
+    resizeObserver.observe(headerRef.value)
+  }
+})
+
+onUnmounted(() => {
+  resizeObserver?.disconnect()
+  document.documentElement.style.removeProperty('--header-h')
+})
 </script>
 
 <template>
-  <header class="header">
+  <header ref="headerRef" class="header">
     <div class="header__container">
       <router-link to="/" class="header__logo">
         <span class="header__logo-text">Fluid Intimacy</span>
