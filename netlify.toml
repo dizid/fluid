@@ -44,6 +44,23 @@
     Referrer-Policy = "no-referrer"
     Cache-Control = "no-store"
 
+# Canonical host is https://fluid.dizid.com (T-0700, Dec 3 2026). The old Netlify host
+# 301s there, path and query kept (a Stripe return link ?session_id= still works).
+# Host-based and forced, so it wins over the static files and must stay above every
+# other rule. Deploy previews (<id>--fluid33.netlify.app) are a different host and are
+# not redirected. Never add a rule like this for fluid.dizid.com itself (redirect loop).
+[[redirects]]
+  from = "https://fluid33.netlify.app/*"
+  to = "https://fluid.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://fluid33.netlify.app/*"
+  to = "https://fluid.dizid.com/:splat"
+  status = 301
+  force = true
+
 # Every public page is a static file (build/prerender.ts writes <path>.html), served
 # directly. Rules below only apply when no file matches.
 

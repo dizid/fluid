@@ -2,8 +2,12 @@
 import { computed } from 'vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import { useProgressStore } from '@/stores/progress.store'
+import { homeAnswer } from '@/seo/pages'
 
 const progressStore = useProgressStore()
+
+// Plain "what is this" answer, the same text the build writes into the static HTML
+const answer = homeAnswer()
 
 const progress = computed(() => progressStore.overallProgress)
 </script>
@@ -14,6 +18,7 @@ const progress = computed(() => progressStore.overallProgress)
       <header class="home-header">
         <h1>Welcome to Fluid Intimacy</h1>
         <p>A free, private course on pleasure, arousal and connection. No account needed: your progress stays on this device.</p>
+        <p class="home-answer">{{ answer }}</p>
       </header>
 
       <section class="progress-section">
@@ -96,6 +101,13 @@ const progress = computed(() => progressStore.overallProgress)
 .home-header p {
   color: var(--color-text-secondary);
   font-size: var(--font-size-lg);
+}
+
+/* "What is this" answer under the intro: smaller, readable line length */
+.home-header .home-answer {
+  font-size: var(--font-size-base);
+  max-width: 40rem;
+  margin: var(--space-md) auto 0;
 }
 
 /* Progress Section */

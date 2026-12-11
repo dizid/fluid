@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fluid33.netlify.app/sitemap.xml
+Sitemap: https://fluid.dizid.com/sitemap.xml
