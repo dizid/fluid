@@ -28,6 +28,10 @@ watch(() => visitorStore.isAgeVerified, (verified) => {
     <main class="app__main">
       <RouterView />
     </main>
+    <!-- One quiet line on every page (board T-1056): the privacy page link. -->
+    <footer class="app__footer">
+      <RouterLink to="/privacy" class="app__footer-link">Privacy</RouterLink>
+    </footer>
     <AgeGate v-if="showAgeGate" />
   </div>
 </template>
@@ -43,5 +47,21 @@ watch(() => visitorStore.isAgeVerified, (verified) => {
   flex: 1;
   display: flex;
   flex-direction: column;
+}
+
+.app__footer {
+  padding: var(--space-lg) var(--space-md);
+  text-align: center;
+  font-size: var(--font-size-sm);
+}
+
+.app__footer-link {
+  display: inline-block;
+  padding: var(--space-sm);
+  color: var(--color-text-secondary);
+}
+
+.app__footer-link:hover {
+  color: var(--color-primary);
 }
 </style>

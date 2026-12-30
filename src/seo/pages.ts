@@ -58,6 +58,13 @@ const GUIDE: PageMeta = {
     'Answer five short questions and get free lesson picks for your focus. Optional: a private PDF guide with a personal plan, built from your answers.'
 }
 
+const PRIVACY: PageMeta = {
+  path: '/privacy',
+  title: `Privacy | ${SITE_NAME}`,
+  description:
+    'What Fluid Intimacy does with your data: no account, progress stays on your device, Google Analytics visit counts, and Stripe for the paid PDF guide.'
+}
+
 function modulePage(moduleId: string): PageMeta | null {
   const module = modules.find(m => m.id === moduleId)
   if (!module) return null
@@ -90,6 +97,7 @@ export function getPageMeta(path: string): PageMeta | null {
   if (clean === '/') return HOME
   if (clean === '/modules') return MODULES
   if (clean === '/guide') return GUIDE
+  if (clean === '/privacy') return PRIVACY
   const parts = clean.split('/').filter(Boolean)
   if (parts[0] === 'modules' && parts.length === 2 && parts[1]) return modulePage(parts[1])
   if (parts[0] === 'modules' && parts[2] === 'lessons' && parts.length === 4 && parts[1] && parts[3]) {
@@ -98,7 +106,7 @@ export function getPageMeta(path: string): PageMeta | null {
   return null
 }
 
-/** Every public page, in reading order (home, overview, then each module and its lessons). */
+/** Every public page, in reading order (home, overview, then each module and its lessons, then privacy). */
 export function allPublicPages(): PageMeta[] {
   const pages: PageMeta[] = [HOME, MODULES, GUIDE]
   for (const module of [...modules].sort((a, b) => a.order - b.order)) {
@@ -109,5 +117,6 @@ export function allPublicPages(): PageMeta[] {
       if (lp) pages.push(lp)
     }
   }
+  pages.push(PRIVACY)
   return pages
 }
