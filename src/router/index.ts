@@ -50,6 +50,12 @@ const router = createRouter({
     },
     // Old account-era pages (login, AI coach, profile, onboarding, checkout)
     // no longer exist; send old bookmarks to the course instead of a blank page.
+    {
+      // Privacy page (board T-1056): public, no 18+ gate.
+      path: '/privacy',
+      name: 'privacy',
+      component: () => import('@/views/PrivacyView.vue')
+    },
     { path: '/login', redirect: '/' },
     { path: '/onboarding', redirect: '/' },
     { path: '/coach', redirect: '/modules' },

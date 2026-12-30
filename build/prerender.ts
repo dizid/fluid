@@ -6,6 +6,7 @@ import { allPublicPages, homeAnswer, OG_IMAGE, SITE_NAME, SITE_URL, type PageMet
 import type { LessonContent } from '../src/types'
 import { QUIZ, PRODUCTS, COUPLES_ADDON_CENTS, formatEuro } from '../src/guide/quiz'
 import { SUPPORT_EMAIL } from '../src/guide/copy'
+import { PRIVACY_CONTACT_EMAIL, PRIVACY_SECTIONS, PRIVACY_UPDATED } from '../src/content/privacy'
 
 /**
  * Build step (T-0594): after `vite build`, write one static HTML file per public
@@ -86,13 +87,19 @@ function moduleList(): string {
 /** The page's own text, as plain semantic HTML. */
 function pageBody(page: PageMeta): string {
   const parts = page.path.split('/').filter(Boolean)
-  const nav = `<nav><a href="/">${SITE_NAME}</a> · <a href="/modules">Modules</a> · <a href="/guide">Personal guide</a></nav>`
+  const nav = `<nav><a href="/">${SITE_NAME}</a> · <a href="/modules">Modules</a> · <a href="/guide">Personal guide</a> · <a href="/privacy">Privacy</a></nav>`
 
   if (page.path === '/') {
     return `${nav}<main><h1>${escapeHtml(SITE_NAME)}</h1><p>${escapeHtml(page.description)}</p><p>${escapeHtml(homeAnswer())}</p><h2>Modules</h2>${moduleList()}</main>`
   }
   if (page.path === '/guide') {
     return `${nav}<main><h1>Your personal guide</h1><p>${escapeHtml(page.description)}</p><ol>${QUIZ.map(q => `<li>${escapeHtml(q.question)}</li>`).join('')}</ol></main>`
+  }
+  if (page.path === '/privacy') {
+    const sections = PRIVACY_SECTIONS
+      .map(s => `<h2>${escapeHtml(s.heading)}</h2>${s.paragraphs.map(t => `<p>${paragraph(t)}</p>`).join('')}`)
+      .join('')
+    return `${nav}<main><h1>Privacy</h1><p>Last updated ${escapeHtml(PRIVACY_UPDATED)}</p>${sections}<p>Contact: <a href="mailto:${PRIVACY_CONTACT_EMAIL}">${PRIVACY_CONTACT_EMAIL}</a></p></main>`
   }
   if (page.path === '/modules') {
     return `${nav}<main><h1>Learning modules</h1><p>Progress through each module at your own pace. No rush, no pressure.</p>${moduleList()}</main>`
@@ -134,6 +141,18 @@ function jsonLd(page: PageMeta): object {
     url: `${SITE_URL}/`,
     logo: OG_IMAGE,
     parentOrganization: { '@type': 'Organization', name: 'Dizid Web Development', url: 'https://dizid.com/' }
+  }
+  if (page.path === '/privacy') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': `${SITE_URL}/privacy#webpage`,
+      name: page.title.split(' | ')[0],
+      description: page.description,
+      url: SITE_URL + page.path,
+      inLanguage: 'en',
+      publisher: provider
+    }
   }
   const parts = page.path.split('/').filter(Boolean)
   const module = modules.find(m => m.id === parts[1])
@@ -212,7 +231,7 @@ function sitemap(pages: PageMeta[]): string {
  * unknown paths to the home page, as before.
  */
 function notFoundPage(template: string): string {
-  const nav = `<nav><a href="/">${SITE_NAME}</a> · <a href="/modules">Modules</a> · <a href="/guide">Personal guide</a></nav>`
+  const nav = `<nav><a href="/">${SITE_NAME}</a> · <a href="/modules">Modules</a> · <a href="/guide">Personal guide</a> · <a href="/privacy">Privacy</a></nav>`
   const body = `${nav}<main><h1>Page not found</h1><p>This page doesn't exist. <a href="/">Go to the free course</a>.</p></main>`
   return template
     .replace(/<title>[\s\S]*?<\/title>/, '')
