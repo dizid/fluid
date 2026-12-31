@@ -13,8 +13,11 @@ const isConfirmed = ref(false)
 async function handleConfirm() {
   if (!isConfirmed.value) return
   visitorStore.verifyAge()
-  // Re-navigate to trigger route guards
-  router.replace(router.currentRoute.value.fullPath.replace('?ageGate=true', ''))
+  // Drop ?ageGate=true through the router (other query values stay), so the router's
+  // own idea of the address matches the address bar and Back works
+  const { path, query, hash } = router.currentRoute.value
+  const { ageGate, ...rest } = query
+  router.replace({ path, query: rest, hash })
 }
 
 function handleDecline() {

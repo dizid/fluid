@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { modules } from '@/content/modules'
 import type { UserProgress, ModuleProgress } from '@/types'
 
 export const useProgressStore = defineStore('progress', () => {
@@ -20,11 +21,17 @@ export const useProgressStore = defineStore('progress', () => {
     return moduleProgress?.completedLessons.includes(lessonId) ?? false
   })
 
+  // Share of all lessons read (counting only finished modules showed 0% and
+  // "Start your first module" to someone who had already read lessons)
   const overallProgress = computed(() => {
-    const modules = Object.values(progress.value.modules)
-    if (modules.length === 0) return 0
-    const completed = modules.filter(m => m.completed).length
-    return Math.round((completed / 4) * 100) // 4 modules in MVP
+    let total = 0
+    let completed = 0
+    for (const module of modules) {
+      const done = progress.value.modules[module.id]?.completedLessons ?? []
+      total += module.lessons.length
+      completed += module.lessons.filter(l => done.includes(l.id)).length
+    }
+    return total ? Math.round((completed / total) * 100) : 0
   })
 
   // Actions
