@@ -31,8 +31,14 @@ export default async (req: Request, _context: Context) => {
   let session: Stripe.Checkout.Session
   try {
     session = await new Stripe(stripeSecretKey).checkout.sessions.retrieve(sessionId)
-  } catch {
-    return error("We couldn't find this purchase. Check the link from your payment page.", 404)
+  } catch (e) {
+    // Only an unknown session id is final. Anything else (Stripe outage, network,
+    // rate limit) answers 502 so the download page keeps retrying for a paid buyer.
+    if (e instanceof Stripe.errors.StripeInvalidRequestError && e.code === "resource_missing") {
+      return error("We couldn't find this purchase. Check the link from your payment page.", 404)
+    }
+    console.error("guide-pdf: Stripe error", e instanceof Error ? e.message : e)
+    return error("We couldn't check your payment right now. Please reload this page in a minute.", 502)
   }
 
   const meta = session.metadata ?? {}
