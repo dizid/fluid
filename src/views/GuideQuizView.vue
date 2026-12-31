@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
@@ -47,6 +47,14 @@ const pairedLessons = computed(() => {
     return module && lesson ? [{ module, lesson }] : []
   })
 })
+
+// Back from Stripe's checkout can restore this page from the browser's back/forward
+// cache exactly as it was left, with the button still spinning: free it again.
+function onPageShow(event: PageTransitionEvent) {
+  if (event.persisted) isPaying.value = false
+}
+onMounted(() => window.addEventListener('pageshow', onPageShow))
+onUnmounted(() => window.removeEventListener('pageshow', onPageShow))
 
 function choose(value: string) {
   if (!question.value) return

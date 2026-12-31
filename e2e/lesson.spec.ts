@@ -57,3 +57,40 @@ test('a lesson link that does not exist offers the way back to the module', asyn
   await page.getByRole('button', { name: 'Back to Module' }).click()
   await expect(page).toHaveURL(new RegExp(`${MODULE_PATH}$`))
 })
+
+test('the home page counts read lessons, not only finished modules', async ({ page }) => {
+  await page.goto('/modules/anatomy/lessons/intro')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Enter Site' }).click()
+  await page.getByRole('button', { name: /Continue/ }).click()
+  await page.getByRole('link', { name: 'Fluid Intimacy' }).click()
+  await expect(page.locator('.progress-percentage')).toHaveText('8%')
+  await expect(page.locator('.progress-hint')).toContainText('Keep going')
+})
+
+test('the 18+ gate leaves a clean address that Back returns to', async ({ page }) => {
+  await page.goto('/guide?cancelled=1')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Enter Site' }).click()
+  await expect(page).toHaveURL(/\/guide\?cancelled=1$/)
+  await page.getByRole('link', { name: 'Modules' }).click()
+  await expect(page).toHaveURL(/\/modules$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/guide\?cancelled=1$/)
+})
+
+test('a page restored from the back/forward cache frees the pay button', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('visitor', JSON.stringify({ isAgeVerified: true }))
+    localStorage.setItem('guide', JSON.stringify({ answers: { for: 'solo', goal: 'relax', exp: 'new', barrier: 'time', pace: 'short' } }))
+  })
+  // Checkout never answers: the button stays busy, as it does when the visitor leaves for Stripe
+  await page.route('**/api/guide-checkout', () => {})
+  await page.goto('/guide')
+  await page.locator('.waiver-option input').check()
+  const pay = page.getByRole('button', { name: /Get my PDF/ })
+  await pay.click()
+  await expect(page.locator('.buy-card button')).toBeDisabled()
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+  await expect(page.locator('.buy-card button')).toBeEnabled()
+})
