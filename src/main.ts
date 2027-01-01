@@ -21,4 +21,7 @@ app.use(pinia)
 app.use(router)
 
 
-app.mount('#app')
+// Mount once the first route's view has loaded, so the prerendered page stays on screen
+// instead of being replaced by an empty page while that chunk downloads (T-1194).
+// finally: a view chunk that fails to load must not leave the app unmounted.
+router.isReady().finally(() => app.mount('#app'))

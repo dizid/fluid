@@ -236,7 +236,7 @@ function notFoundPage(template: string): string {
   return template
     .replace(/<title>[\s\S]*?<\/title>/, '')
     .replace(/<meta name="description"[^>]*>\s*/, '')
-    .replace('</head>', `    <title>Page not found | ${escapeHtml(SITE_NAME)}</title>\n    <meta name="robots" content="noindex" />\n  </head>`)
+    .replace('</head>', `    <title>Page not found | ${escapeHtml(SITE_NAME)}</title>\n    <meta name="description" content="This page does not exist. The free ${escapeHtml(SITE_NAME)} course starts on the home page." />\n    <meta name="robots" content="noindex" />\n  </head>`)
     .replace('<div id="app"></div>', `<div id="app">${body}</div>`)
 }
 

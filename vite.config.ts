@@ -12,6 +12,8 @@ export default defineConfig({
     prerenderPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Keep the service worker script from blocking the first paint (T-1194).
+      injectRegister: 'script-defer',
       includeAssets: ['favicon.svg', 'robots.txt'],
       manifest: {
         name: 'Fluid Intimacy',

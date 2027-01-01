@@ -65,6 +65,14 @@ const PRIVACY: PageMeta = {
     'What Fluid Intimacy does with your data: no account, progress stays on your device, Google Analytics visit counts, and Stripe for the paid PDF guide.'
 }
 
+// Stripe's return page: noindex and not in the sitemap, but the open tab still
+// gets its own title instead of the home page's.
+const DOWNLOAD: PageMeta = {
+  path: '/guide/download',
+  title: `Your PDF guide download | ${SITE_NAME}`,
+  description: 'Download the personal PDF guide you bought from Fluid Intimacy.'
+}
+
 function modulePage(moduleId: string): PageMeta | null {
   const module = modules.find(m => m.id === moduleId)
   if (!module) return null
@@ -98,6 +106,7 @@ export function getPageMeta(path: string): PageMeta | null {
   if (clean === '/modules') return MODULES
   if (clean === '/guide') return GUIDE
   if (clean === '/privacy') return PRIVACY
+  if (clean === '/guide/download') return DOWNLOAD
   const parts = clean.split('/').filter(Boolean)
   if (parts[0] === 'modules' && parts.length === 2 && parts[1]) return modulePage(parts[1])
   if (parts[0] === 'modules' && parts[2] === 'lessons' && parts.length === 4 && parts[1] && parts[3]) {
