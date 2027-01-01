@@ -19,6 +19,21 @@ function error(message: string, status: number): Response {
   })
 }
 
+// A fully refunded purchase keeps payment_status "paid", so look at the charge.
+// If that second lookup fails, deliver: a paying buyer must never be blocked by it.
+async function isRefunded(stripe: Stripe, session: Stripe.Checkout.Session): Promise<boolean> {
+  const intentId = session.payment_intent
+  if (typeof intentId !== "string") return false
+  try {
+    const intent = await stripe.paymentIntents.retrieve(intentId, { expand: ["latest_charge"] })
+    const charge = intent.latest_charge
+    return !!charge && typeof charge !== "string" && charge.refunded
+  } catch (e) {
+    console.error("guide-pdf: refund check failed", e instanceof Error ? e.message : e)
+    return false
+  }
+}
+
 export default async (req: Request, _context: Context) => {
   if (req.method !== "GET") return error("Method not allowed", 405)
 
@@ -28,9 +43,10 @@ export default async (req: Request, _context: Context) => {
   const stripeSecretKey = Netlify.env.get("STRIPE_SECRET_KEY")
   if (!stripeSecretKey) return error("Downloads are not available right now.", 503)
 
+  const stripe = new Stripe(stripeSecretKey)
   let session: Stripe.Checkout.Session
   try {
-    session = await new Stripe(stripeSecretKey).checkout.sessions.retrieve(sessionId)
+    session = await stripe.checkout.sessions.retrieve(sessionId)
   } catch (e) {
     // Only an unknown session id is final. Anything else (Stripe outage, network,
     // rate limit) answers 502 so the download page keeps retrying for a paid buyer.
@@ -46,6 +62,8 @@ export default async (req: Request, _context: Context) => {
   if (session.payment_status !== "paid") {
     return error("Your payment hasn't been confirmed yet. Please try again in a minute.", 402)
   }
+
+  if (await isRefunded(stripe, session)) return error("This purchase was refunded, so the download is no longer available.", 403)
 
   const answers = Object.fromEntries(QUIZ.map(q => [q.key, meta[q.key]]))
   if (!isProductKey(meta.product) || !isValidAnswers(answers)) {

@@ -21,9 +21,9 @@
     Cross-Origin-Opener-Policy = "same-origin-allow-popups"
     Cross-Origin-Embedder-Policy = "unsafe-none"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    # Content policy in REPORT-ONLY mode (T-0636, Nov 20 2026): nothing is blocked yet;
-    # browsers send violations to /api/csp-report (Netlify function log). Enforce later by
-    # renaming the header to Content-Security-Policy once the log stays clean.
+    # Content policy, enforced since T-1202 (report-only from Nov 20 2026, T-0636). Violations
+    # still go to /api/csp-report (Netlify function log). To relax it quickly, rename the
+    # header back to Content-Security-Policy-Report-Only.
     # Everything loads from this site (fonts self-hosted since Nov 20 2026). The Stripe checkout
     # is a full-page redirect (not covered by CSP); the paid PDF is a blob: download link (not
     # covered either).
@@ -33,7 +33,7 @@
     # falls back to image beacons), as Google documents for GA4 under a content policy.
     # *.google.com and *.g.doubleclick.net: Google signals (the tag also sends to
     # www.google.com/g/collect on this property, seen on the Dec 4 preview).
-    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'sha256-JvNqhAEB4eqvN+OPaIU3vMvhAX+m3iAwYILQO07tF4w=' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-JvNqhAEB4eqvN+OPaIU3vMvhAX+m3iAwYILQO07tF4w=' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report"
 
 # Stripe return page: its link (?session_id=) downloads the buyer's personal PDF, which
 # holds their quiz answers. Never index it, never send the address on as a referrer.

@@ -33,6 +33,9 @@ export default async (req: Request, _context: Context) => {
     return json({ error: "Invalid request" }, 400)
   }
 
+  // Valid JSON can still be "null" or a number; that is a bad request, not a crash.
+  if (!body || typeof body !== "object") return json({ error: "Invalid request" }, 400)
+
   const { product, answers } = body
   const couples = body.couples === true
   if (!isProductKey(product) || !isValidAnswers(answers)) {

@@ -2,7 +2,7 @@
 // one worker, against the production build. Run: npm run test:e2e
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4175
+const PORT = Number(process.env.E2E_PORT ?? 4175)
 
 export default defineConfig({
   testDir: '.',
@@ -25,7 +25,7 @@ export default defineConfig({
     // npm scripts run from the project root (the command itself runs in e2e/)
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 })
