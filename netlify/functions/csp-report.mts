@@ -1,10 +1,9 @@
 /**
  * POST /api/csp-report (T-0636; same collector as StatPilot/TuneCraft/Foreground, T-0634)
  *
- * Collects Content-Security-Policy violation reports from browsers. The policy
- * runs in report-only mode first (netlify.toml), so nothing is blocked: this
- * endpoint only writes one short line per violation to the Netlify function
- * log, to see what a stricter policy would break before enforcing it.
+ * Collects Content-Security-Policy violation reports from browsers (the policy
+ * is in netlify.toml). This endpoint only writes one short line per violation to
+ * the Netlify function log.
  *
  * Accepts the classic `report-uri` body ({"csp-report": {...}}) and the newer
  * Reporting API body ([{ type: "csp-violation", body: {...} }]). Always answers
@@ -75,7 +74,8 @@ export default async (request: Request): Promise<Response> => {
 }
 
 export const config: Config = {
-  path: '/api/csp-report',
-  // Per visitor: real pages send a handful of reports; stops log flooding.
-  rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] }
+  path: '/api/csp-report'
+  // No rateLimit here on purpose (T-1202): this Netlify plan allows 2 rules per
+  // site, and a 3rd silently switches off all of them. The two rules belong to
+  // guide-checkout and guide-pdf; this collector is bounded by body size and lines.
 }

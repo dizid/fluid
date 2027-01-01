@@ -51,3 +51,9 @@ test('unknown session is final, a Stripe outage is retryable', async () => {
   })
   expect(outage.status).toBe(502)
 })
+
+test('a refunded purchase can no longer download', async () => {
+  const charge = (refunded: boolean) => ({ ...paidSession, payment_intent: { latest_charge: { refunded } } })
+  expect((await request(async () => charge(true))).status).toBe(403)
+  expect((await request(async () => charge(false))).status).toBe(200)
+})

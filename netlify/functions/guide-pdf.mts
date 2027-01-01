@@ -19,6 +19,14 @@ function error(message: string, status: number): Response {
   })
 }
 
+// A fully refunded purchase keeps payment_status "paid", so look at the charge.
+function isRefunded(session: Stripe.Checkout.Session): boolean {
+  const intent = session.payment_intent
+  if (!intent || typeof intent === "string") return false
+  const charge = intent.latest_charge
+  return !!charge && typeof charge !== "string" && charge.refunded
+}
+
 export default async (req: Request, _context: Context) => {
   if (req.method !== "GET") return error("Method not allowed", 405)
 
@@ -30,7 +38,7 @@ export default async (req: Request, _context: Context) => {
 
   let session: Stripe.Checkout.Session
   try {
-    session = await new Stripe(stripeSecretKey).checkout.sessions.retrieve(sessionId)
+    session = await new Stripe(stripeSecretKey).checkout.sessions.retrieve(sessionId, { expand: ["payment_intent.latest_charge"] })
   } catch (e) {
     // Only an unknown session id is final. Anything else (Stripe outage, network,
     // rate limit) answers 502 so the download page keeps retrying for a paid buyer.
@@ -46,6 +54,8 @@ export default async (req: Request, _context: Context) => {
   if (session.payment_status !== "paid") {
     return error("Your payment hasn't been confirmed yet. Please try again in a minute.", 402)
   }
+
+  if (isRefunded(session)) return error("This purchase was refunded, so the download is closed.", 403)
 
   const answers = Object.fromEntries(QUIZ.map(q => [q.key, meta[q.key]]))
   if (!isProductKey(meta.product) || !isValidAnswers(answers)) {
