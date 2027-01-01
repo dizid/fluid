@@ -52,8 +52,18 @@ test('unknown session is final, a Stripe outage is retryable', async () => {
   expect(outage.status).toBe(502)
 })
 
-test('a refunded purchase can no longer download', async () => {
-  const charge = (refunded: boolean) => ({ ...paidSession, payment_intent: { latest_charge: { refunded } } })
-  expect((await request(async () => charge(true))).status).toBe(403)
-  expect((await request(async () => charge(false))).status).toBe(200)
+test('a refunded purchase can no longer download; a failed refund check still delivers', async () => {
+  const intents = Object.getPrototypeOf(new Stripe('sk_test_stub').paymentIntents)
+  const realIntent = intents.retrieve
+  const session = async () => ({ ...paidSession, payment_intent: 'pi_test' })
+  try {
+    intents.retrieve = async () => ({ latest_charge: { refunded: true } })
+    expect((await request(session)).status).toBe(403)
+    intents.retrieve = async () => ({ latest_charge: { refunded: false } })
+    expect((await request(session)).status).toBe(200)
+    intents.retrieve = async () => { throw new Error('no permission') }
+    expect((await request(session)).status).toBe(200)
+  } finally {
+    intents.retrieve = realIntent
+  }
 })
