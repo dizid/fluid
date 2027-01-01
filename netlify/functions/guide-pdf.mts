@@ -55,7 +55,7 @@ export default async (req: Request, _context: Context) => {
     return error("Your payment hasn't been confirmed yet. Please try again in a minute.", 402)
   }
 
-  if (isRefunded(session)) return error("This purchase was refunded, so the download is closed.", 403)
+  if (isRefunded(session)) return error("This purchase was refunded, so the download is no longer available.", 403)
 
   const answers = Object.fromEntries(QUIZ.map(q => [q.key, meta[q.key]]))
   if (!isProductKey(meta.product) || !isValidAnswers(answers)) {
